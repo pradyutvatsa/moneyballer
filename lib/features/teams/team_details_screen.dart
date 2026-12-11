@@ -5,11 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:amplify_flutter/amplify_flutter.dart';
 import 'package:moneyballer/models/ModelProvider.dart';
 import 'package:moneyballer/features/scheduling/create_game_screen.dart';
+import 'package:moneyballer/features/teams/squad_onboarding_modal.dart';
 
 class TeamDetailsScreen extends StatefulWidget {
   final Team team;
+  final bool showOnboardingModal;
 
-  const TeamDetailsScreen({super.key, required this.team});
+  const TeamDetailsScreen({
+    super.key,
+    required this.team,
+    this.showOnboardingModal = false,
+  });
 
   @override
   State<TeamDetailsScreen> createState() => _TeamDetailsScreenState();
@@ -19,7 +25,7 @@ class _TeamDetailsScreenState extends State<TeamDetailsScreen> {
   String? _currentUserId;
 
   // Premium Color Palette
-  static const Color _crispWhite = Color(0xFFFAF7F2);
+  static const Color _crispWhite = Color.fromARGB(255, 29, 26, 19);
   static const Color _deepBlack = Color(0xFF0F0F0F);
   static const Color _champagneGold = Color(0xFFC2A878);
 
@@ -27,6 +33,125 @@ class _TeamDetailsScreenState extends State<TeamDetailsScreen> {
   void initState() {
     super.initState();
     _loadCurrentUser();
+
+    if (widget.showOnboardingModal) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _openOnboardingModal();
+        }
+      });
+    }
+  }
+
+  Future<void> _openOnboardingModal() async {
+    await SquadOnboardingModal.show(context, widget.team);
+  }
+
+  Widget _buildOnboardingBannerCard(SquadOnboardingProgress onboarding) {
+    final double cardWidth = MediaQuery.of(context).size.width * 0.90;
+    final int completed = onboarding.completedCount;
+    final double progress = onboarding.progress;
+    final BorderRadius cardRadius = BorderRadius.circular(20);
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(0, 10.0, 0, 6.0),
+        child: SizedBox(
+          width: cardWidth,
+          child: Material(
+            color: Colors.white,
+            borderRadius: cardRadius,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: _openOnboardingModal,
+              borderRadius: cardRadius,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14.0,
+                  vertical: 7.0,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: cardRadius,
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CircularProgressIndicator(
+                            value: progress,
+                            strokeWidth: 2.2,
+                            backgroundColor: Colors.grey.shade300,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              _champagneGold,
+                            ),
+                          ),
+                          if (completed == 3)
+                            const Icon(
+                              Icons.check,
+                              size: 11,
+                              color: _champagneGold,
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Finish setting up your squad',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: _deepBlack,
+                              height: 1.15,
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            'Squad onboarding',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w300,
+                              color: Colors.grey.shade600,
+                              height: 1.15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '$completed of 3',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _deepBlack,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 16,
+                      color: _champagneGold,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   bool get _isOrganizer =>
@@ -208,6 +333,20 @@ class _TeamDetailsScreenState extends State<TeamDetailsScreen> {
                   ),
                 ],
               ),
+            ),
+            // Live Onboarding Status Banner (placed directly above the 5-tab TabBar)
+            ValueListenableBuilder<SquadOnboardingProgress>(
+              valueListenable: SquadOnboardingStore.notifierForTeam(
+                widget.team.id,
+                isPrivateSquad: widget.team.squadType == 'INVITE_ONLY',
+              ),
+              builder: (context, onboarding, _) {
+                if (!onboarding.showCompactCard ||
+                    onboarding.completedCount >= 3) {
+                  return const SizedBox.shrink();
+                }
+                return _buildOnboardingBannerCard(onboarding);
+              },
             ),
 
             // 4. Navigation Bar directly underneath the squad image

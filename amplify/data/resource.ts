@@ -30,6 +30,9 @@ const schema = a.schema({
     inviteCode: a.string(),
     squadType: a.string(), // e.g., 'SOCIAL', 'CLUB'
     organizerId: a.id(),
+    activityType: a.string(), // e.g., 'Football (Soccer)', 'Basketball'
+    ageGroup: a.string(),
+    memberFieldsConfig: a.json(), // 'CHILDREN_YOUTH', 'ADULTS', or 'MIXED'
     members: a.hasMany('TeamMember', 'teamId'),
     games: a.hasMany('Game', 'teamId'),
   }).authorization((allow) => [allow.authenticated()]),

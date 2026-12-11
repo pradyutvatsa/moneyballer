@@ -38,7 +38,7 @@ export 'Venue.dart';
 
 class ModelProvider implements amplify_core.ModelProviderInterface {
   @override
-  String version = "a16a8b14f5bc01e8b1bbcc08bd62c930";
+  String version = "22dfaade24b50ad1fa8351f4a3e33832";
   @override
   List<amplify_core.ModelSchema> modelSchemas = [Game.schema, Payment.schema, RSVP.schema, Team.schema, TeamMember.schema, User.schema, Venue.schema];
   @override

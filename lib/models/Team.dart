@@ -32,6 +32,9 @@ class Team extends amplify_core.Model {
   final String? _inviteCode;
   final String? _squadType;
   final String? _organizerId;
+  final String? _activityType;
+  final String? _ageGroup;
+  final String? _memberFieldsConfig;
   final List<TeamMember>? _members;
   final List<Game>? _games;
   final amplify_core.TemporalDateTime? _createdAt;
@@ -75,6 +78,18 @@ class Team extends amplify_core.Model {
     return _organizerId;
   }
   
+  String? get activityType {
+    return _activityType;
+  }
+  
+  String? get ageGroup {
+    return _ageGroup;
+  }
+  
+  String? get memberFieldsConfig {
+    return _memberFieldsConfig;
+  }
+  
   List<TeamMember>? get members {
     return _members;
   }
@@ -91,15 +106,18 @@ class Team extends amplify_core.Model {
     return _updatedAt;
   }
   
-  const Team._internal({required this.id, required name, inviteCode, squadType, organizerId, members, games, createdAt, updatedAt}): _name = name, _inviteCode = inviteCode, _squadType = squadType, _organizerId = organizerId, _members = members, _games = games, _createdAt = createdAt, _updatedAt = updatedAt;
+  const Team._internal({required this.id, required name, inviteCode, squadType, organizerId, activityType, ageGroup, memberFieldsConfig, members, games, createdAt, updatedAt}): _name = name, _inviteCode = inviteCode, _squadType = squadType, _organizerId = organizerId, _activityType = activityType, _ageGroup = ageGroup, _memberFieldsConfig = memberFieldsConfig, _members = members, _games = games, _createdAt = createdAt, _updatedAt = updatedAt;
   
-  factory Team({String? id, required String name, String? inviteCode, String? squadType, String? organizerId, List<TeamMember>? members, List<Game>? games}) {
+  factory Team({String? id, required String name, String? inviteCode, String? squadType, String? organizerId, String? activityType, String? ageGroup, String? memberFieldsConfig, List<TeamMember>? members, List<Game>? games}) {
     return Team._internal(
       id: id == null ? amplify_core.UUID.getUUID() : id,
       name: name,
       inviteCode: inviteCode,
       squadType: squadType,
       organizerId: organizerId,
+      activityType: activityType,
+      ageGroup: ageGroup,
+      memberFieldsConfig: memberFieldsConfig,
       members: members != null ? List<TeamMember>.unmodifiable(members) : members,
       games: games != null ? List<Game>.unmodifiable(games) : games);
   }
@@ -117,6 +135,9 @@ class Team extends amplify_core.Model {
       _inviteCode == other._inviteCode &&
       _squadType == other._squadType &&
       _organizerId == other._organizerId &&
+      _activityType == other._activityType &&
+      _ageGroup == other._ageGroup &&
+      _memberFieldsConfig == other._memberFieldsConfig &&
       DeepCollectionEquality().equals(_members, other._members) &&
       DeepCollectionEquality().equals(_games, other._games);
   }
@@ -134,6 +155,9 @@ class Team extends amplify_core.Model {
     buffer.write("inviteCode=" + "$_inviteCode" + ", ");
     buffer.write("squadType=" + "$_squadType" + ", ");
     buffer.write("organizerId=" + "$_organizerId" + ", ");
+    buffer.write("activityType=" + "$_activityType" + ", ");
+    buffer.write("ageGroup=" + "$_ageGroup" + ", ");
+    buffer.write("memberFieldsConfig=" + "$_memberFieldsConfig" + ", ");
     buffer.write("createdAt=" + (_createdAt != null ? _createdAt!.format() : "null") + ", ");
     buffer.write("updatedAt=" + (_updatedAt != null ? _updatedAt!.format() : "null"));
     buffer.write("}");
@@ -141,13 +165,16 @@ class Team extends amplify_core.Model {
     return buffer.toString();
   }
   
-  Team copyWith({String? name, String? inviteCode, String? squadType, String? organizerId, List<TeamMember>? members, List<Game>? games}) {
+  Team copyWith({String? name, String? inviteCode, String? squadType, String? organizerId, String? activityType, String? ageGroup, String? memberFieldsConfig, List<TeamMember>? members, List<Game>? games}) {
     return Team._internal(
       id: id,
       name: name ?? this.name,
       inviteCode: inviteCode ?? this.inviteCode,
       squadType: squadType ?? this.squadType,
       organizerId: organizerId ?? this.organizerId,
+      activityType: activityType ?? this.activityType,
+      ageGroup: ageGroup ?? this.ageGroup,
+      memberFieldsConfig: memberFieldsConfig ?? this.memberFieldsConfig,
       members: members ?? this.members,
       games: games ?? this.games);
   }
@@ -157,6 +184,9 @@ class Team extends amplify_core.Model {
     ModelFieldValue<String?>? inviteCode,
     ModelFieldValue<String?>? squadType,
     ModelFieldValue<String?>? organizerId,
+    ModelFieldValue<String?>? activityType,
+    ModelFieldValue<String?>? ageGroup,
+    ModelFieldValue<String?>? memberFieldsConfig,
     ModelFieldValue<List<TeamMember>?>? members,
     ModelFieldValue<List<Game>?>? games
   }) {
@@ -166,6 +196,9 @@ class Team extends amplify_core.Model {
       inviteCode: inviteCode == null ? this.inviteCode : inviteCode.value,
       squadType: squadType == null ? this.squadType : squadType.value,
       organizerId: organizerId == null ? this.organizerId : organizerId.value,
+      activityType: activityType == null ? this.activityType : activityType.value,
+      ageGroup: ageGroup == null ? this.ageGroup : ageGroup.value,
+      memberFieldsConfig: memberFieldsConfig == null ? this.memberFieldsConfig : memberFieldsConfig.value,
       members: members == null ? this.members : members.value,
       games: games == null ? this.games : games.value
     );
@@ -177,6 +210,9 @@ class Team extends amplify_core.Model {
       _inviteCode = json['inviteCode'],
       _squadType = json['squadType'],
       _organizerId = json['organizerId'],
+      _activityType = json['activityType'],
+      _ageGroup = json['ageGroup'],
+      _memberFieldsConfig = json['memberFieldsConfig'],
       _members = json['members']  is Map
         ? (json['members']['items'] is List
           ? (json['members']['items'] as List)
@@ -207,7 +243,7 @@ class Team extends amplify_core.Model {
       _updatedAt = json['updatedAt'] != null ? amplify_core.TemporalDateTime.fromString(json['updatedAt']) : null;
   
   Map<String, dynamic> toJson() => {
-    'id': id, 'name': _name, 'inviteCode': _inviteCode, 'squadType': _squadType, 'organizerId': _organizerId, 'members': _members?.map((TeamMember? e) => e?.toJson()).toList(), 'games': _games?.map((Game? e) => e?.toJson()).toList(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
+    'id': id, 'name': _name, 'inviteCode': _inviteCode, 'squadType': _squadType, 'organizerId': _organizerId, 'activityType': _activityType, 'ageGroup': _ageGroup, 'memberFieldsConfig': _memberFieldsConfig, 'members': _members?.map((TeamMember? e) => e?.toJson()).toList(), 'games': _games?.map((Game? e) => e?.toJson()).toList(), 'createdAt': _createdAt?.format(), 'updatedAt': _updatedAt?.format()
   };
   
   Map<String, Object?> toMap() => {
@@ -216,6 +252,9 @@ class Team extends amplify_core.Model {
     'inviteCode': _inviteCode,
     'squadType': _squadType,
     'organizerId': _organizerId,
+    'activityType': _activityType,
+    'ageGroup': _ageGroup,
+    'memberFieldsConfig': _memberFieldsConfig,
     'members': _members,
     'games': _games,
     'createdAt': _createdAt,
@@ -228,6 +267,9 @@ class Team extends amplify_core.Model {
   static final INVITECODE = amplify_core.QueryField(fieldName: "inviteCode");
   static final SQUADTYPE = amplify_core.QueryField(fieldName: "squadType");
   static final ORGANIZERID = amplify_core.QueryField(fieldName: "organizerId");
+  static final ACTIVITYTYPE = amplify_core.QueryField(fieldName: "activityType");
+  static final AGEGROUP = amplify_core.QueryField(fieldName: "ageGroup");
+  static final MEMBERFIELDSCONFIG = amplify_core.QueryField(fieldName: "memberFieldsConfig");
   static final MEMBERS = amplify_core.QueryField(
     fieldName: "members",
     fieldType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.model, ofModelName: 'TeamMember'));
@@ -271,6 +313,24 @@ class Team extends amplify_core.Model {
     
     modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
       key: Team.ORGANIZERID,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: Team.ACTIVITYTYPE,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: Team.AGEGROUP,
+      isRequired: false,
+      ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
+    ));
+    
+    modelSchemaDefinition.addField(amplify_core.ModelFieldDefinition.field(
+      key: Team.MEMBERFIELDSCONFIG,
       isRequired: false,
       ofType: amplify_core.ModelFieldType(amplify_core.ModelFieldTypeEnum.string)
     ));
